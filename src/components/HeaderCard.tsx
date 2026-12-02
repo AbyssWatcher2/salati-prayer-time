@@ -26,7 +26,7 @@ export function HeaderCard({ now, locationLabel, nextPrayer, onOpenSchedule }: H
           {hijri && <span>{arabicDigits(formatGregorianDateAr(date))}</span>}
         </div>
         <button type="button" onClick={onOpenSchedule} className="salati-location" aria-label="عرض الجدول واختيار موقع الصلاة">
-          <MapPin size={15} aria-hidden="true" /> {locationLabel}
+          <MapPin size={15} aria-hidden="true" /> <span>{locationLabel}</span>
         </button>
       </div>
 
@@ -35,10 +35,15 @@ export function HeaderCard({ now, locationLabel, nextPrayer, onOpenSchedule }: H
         <div className="salati-hero-copy">
           <p className="salati-eyebrow"><span /> الصلاة القادمة{nextPrayer.isTomorrow ? ' · غدًا' : ''}</p>
           <h1 id="next-prayer-heading">صلاة {nextPrayer.arabicName}</h1>
-          <p className="salati-adhan">الأذان <ArabicTime timestamp={nextPrayer.startTime} /></p>
-          <div className="salati-countdown">
-            <span>متبقٍ على الأذان</span>
-            <bdi className="tabular-nums" dir="ltr">{arabicDigits(formatCountdownHMS(nextPrayer.remainingMs))}</bdi>
+          <div className="salati-hero-times">
+            <div className="salati-adhan">
+              <span>وقت الأذان</span>
+              <ArabicTime timestamp={nextPrayer.startTime} />
+            </div>
+            <div className="salati-countdown">
+              <span>الوقت المتبقّي</span>
+              <bdi className="tabular-nums" dir="ltr">{arabicDigits(formatCountdownHMS(nextPrayer.remainingMs))}</bdi>
+            </div>
           </div>
         </div>
         <div className="salati-hero-footer">

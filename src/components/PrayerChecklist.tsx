@@ -64,11 +64,13 @@ export function PrayerChecklist({
           </button>
         </div>
         <div className="salati-checklist-progress">
+          <div className="salati-progress-line">
           <span>سُجّل {arabicDigits(prayedCount)} من ٥</span>
           <div className="salati-segments" aria-hidden="true">
             {[0, 1, 2, 3, 4].map((i) => <i key={i} data-complete={i < prayedCount} />)}
           </div>
-          {unlogged > 0 && <span className="salati-unlogged">لم يُسجّل بعد انتهاء الوقت: {arabicDigits(unlogged)}</span>}
+          </div>
+          {unlogged > 0 && <span className="salati-unlogged">انتهى وقتها دون تسجيل: {arabicDigits(unlogged)}</span>}
         </div>
         <p className="salati-small">تعمل التذكيرات أثناء عرض التطبيق فقط.</p>
       </div>
@@ -141,7 +143,7 @@ export function PrayerChecklist({
                       )}
                     </div>
 
-                    <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--text-secondary)]">
+                    <div className="salati-prayer-times">
                       <span>
                         الأذان:{' '}
                         <strong className="tabular-nums text-[var(--text-primary)]">

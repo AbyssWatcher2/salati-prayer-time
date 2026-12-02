@@ -127,7 +127,7 @@ button {
 [data-theme="light"] .pulse-alert .text-amber-300 { color: #e8cf95; }
 .salati-container { width: min(100%, 39rem); margin-inline: auto; padding-inline: clamp(.8rem, 4.5vw, 1.5rem); }
 .salati-container > * + * { margin-top: .95rem; }
-.salati-top, .salati-brand, .salati-dayline, .salati-countdown { display: flex; align-items: center; }
+.salati-top, .salati-brand, .salati-dayline { display: flex; align-items: center; }
 .salati-top, .salati-dayline { justify-content: space-between; gap: .55rem; }
 .salati-brand { gap: .65rem; }
 .salati-brand strong, .salati-brand div > span { display: block; }
@@ -145,11 +145,6 @@ button {
 .salati-eyebrow { display: flex; align-items: center; gap: .42rem; color: #ebca91; font-size: .76rem; font-weight: 700; }
 .salati-eyebrow span { width: 5px; height: 5px; border-radius: 50%; background: #ebca91; }
 .salati-hero h1 { margin-block: .28rem 0; font-size: clamp(1.75rem, 7.9vw, 2.8rem); line-height: 1.3; font-weight: 900; }
-.salati-adhan { margin-top: .27rem; font-size: .84rem; color: #d0e3d7; }
-.salati-adhan bdi { margin-inline-start: .3rem; font-weight: 850; color: #fff0c7; }
-.salati-countdown { margin-top: .85rem; gap: .5rem; flex-wrap: wrap; }
-.salati-countdown > span { font-size: .72rem; color: #d0e3d7; }
-.salati-countdown bdi { font-size: 1.35rem; font-weight: 850; letter-spacing: .045em; }
 .salati-arch { position: absolute; z-index: 0; pointer-events: none; inset-inline-end: clamp(.45rem, 5vw, 2.2rem); top: 1rem; width: clamp(4.5rem, 25vw, 9.8rem); height: 9.8rem; color: #dfba7f; opacity: .65; }
 .salati-arch i { position: absolute; inset: 0 0 -2rem; border: 1px solid #e8c58880; border-radius: 50% 50% 0 0 / 32% 32% 0 0; }
 .salati-arch i:nth-of-type(2) { inset: .43rem .42rem -2rem; }
@@ -260,8 +255,6 @@ html { font-family: Tajawal, system-ui, sans-serif; }
 .salati-brand { gap: .6rem; }
 .salati-brand strong { line-height: 1.04; }
 .salati-hero h1 { font-size: clamp(1.75rem, 7.8vw, 2.85rem); line-height: 1.32; }
-.salati-hero-copy { max-inline-size: 84%; }
-.salati-countdown bdi { letter-spacing: 0; font-weight: 700; font-size: 1.56rem; }
 .salati-clock { display: inline-block; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .salati-checklist-progress { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .55rem; color: var(--text-secondary); font-size: .82rem; line-height: 1.5; }
 .salati-checklist-progress .salati-segments { margin-inline-start: 0; }
@@ -277,3 +270,24 @@ html { font-family: Tajawal, system-ui, sans-serif; }
 .salati-container select, .salati-container input[type="number"] { font-size: 1rem; }
 .salati-setting-group summary strong { font-size: 1rem; }
 .salati-time-row small { font-weight: 700; }
+
+
+/* Each clock has its own RTL-aligned label; only the digits flow left-to-right. */
+.salati-dayline > div { min-inline-size: 0; }
+.salati-location { min-inline-size: 0; max-inline-size: 45%; }
+.salati-location > svg { flex-shrink: 0; }
+.salati-location > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.salati-hero-times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block-start: .85rem; border-radius: 1rem; background: #102b24c9; }
+.salati-hero-times > div { display: grid; justify-items: start; align-content: start; gap: .2rem; min-inline-size: 0; padding: .53rem .65rem .5rem; }
+.salati-hero-times > div + div { border-inline-start: 1px solid #ebd7ac33; }
+.salati-hero-times > div > span { line-height: 1.4; color: #e2ede5; font-size: .77rem; }
+.salati-hero-times > div > bdi { font-size: clamp(1.04rem, 4.3vw, 1.5rem); line-height: 1.3; font-weight: 700; color: #fff0c7; white-space: nowrap; }
+.salati-current-copy { display: grid; gap: .03rem; min-inline-size: 0; }
+.salati-current-copy > span { line-height: 1.45; }
+.salati-checklist-progress { display: grid; gap: .2rem; }
+.salati-progress-line { display: flex; align-items: center; gap: .55rem; }
+.salati-unlogged { font-size: .76rem; }
+.salati-prayer-times { display: grid; grid-template-columns: repeat(2, max-content); gap: .12rem .62rem; margin-block-start: .35rem; color: var(--text-secondary); font-size: .75rem; }
+@media (max-width: 365px) {
+  .salati-prayer-times { grid-template-columns: minmax(0, 1fr); }
+}

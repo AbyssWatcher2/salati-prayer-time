@@ -61,9 +61,10 @@ export function App() {
           <>
             {currentPrayer && (
               <section className="salati-current-shortcut" aria-label="الصلاة الحالية">
-                <div>
-                  <span>الصلاة الحالية · حتى <ArabicTime timestamp={currentPrayer.endTime} /></span>
+                <div className="salati-current-copy">
+                  <span>الصلاة الحالية</span>
                   <strong>{currentPrayer.arabicName}</strong>
+                  <span>ينتهي وقتها <ArabicTime timestamp={currentPrayer.endTime} /></span>
                 </div>
                 {app.todayLog[currentPrayer.id].prayed ? (
                   <span className="salati-current-done" role="status"><CircleCheck size={17} aria-hidden="true" /> سُجّلت</span>
