@@ -1,96 +1,52 @@
-import { Check, Flame, Trophy } from 'lucide-react';
-import { formatShortDateAr, getDateKey, PRAYER_NAMES_AR, PRAYER_ORDER, shiftEgyptDate } from '../lib/prayerTimes';
+import { useState } from 'react';
+import { Check, Flame, Minus } from 'lucide-react';
+import { formatGregorianDateAr, formatShortDateAr, getDateKey, PRAYER_NAMES_AR, PRAYER_ORDER, shiftEgyptDate } from '../lib/prayerTimes';
+import { arabicDigits } from './ArabicTime';
 import { countPrayedInDay } from '../lib/reminderEngine';
 import type { LogsByDate } from '../types/prayer';
 
-interface WeekHistoryProps {
-  now: number;
-  logsByDate: LogsByDate;
-  streak: number;
-}
+interface WeekHistoryProps { now: number; logsByDate: LogsByDate; streak: number }
+const ar = new Intl.NumberFormat('ar-EG');
 
 export function WeekHistory({ now, logsByDate, streak }: WeekHistoryProps) {
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const days = Array.from({ length: 7 }, (_, idx) => {
-    const d = shiftEgyptDate(new Date(now), -idx);
-    const key = getDateKey(d);
+    const date = shiftEgyptDate(new Date(now), -idx);
+    const key = getDateKey(date);
     const log = logsByDate[key];
-    return {
-      key,
-      label: idx === 0 ? 'اليوم' : idx === 1 ? 'أمس' : formatShortDateAr(d),
-      log,
-      completed: countPrayedInDay(log),
-    };
+    return { key, date, label: idx === 0 ? 'اليوم' : idx === 1 ? 'أمس' : arabicDigits(formatShortDateAr(date)), log, completed: countPrayedInDay(log) };
   });
-
-  const totalWeekPrayed = days.reduce((sum, d) => sum + d.completed, 0);
-  const weekPercent = Math.round((totalWeekPrayed / 35) * 100);
+  const total = days.reduce((sum, d) => sum + d.completed, 0);
+  const selected = days.find(d => d.key === selectedKey) ?? days[0];
 
   return (
-    <section className="space-y-4">
-      <div className="grid grid-cols-2 gap-3">
-        <div className="surface-card rounded-2xl p-4">
-          <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
-            <Flame className="h-4 w-4 text-amber-400" />
-            <span>أيام الالتزام المتتالية</span>
-          </div>
-          <div className="tabular-nums mt-2 text-2xl font-black text-amber-400">{streak} يوم</div>
-        </div>
-
-        <div className="surface-card rounded-2xl p-4">
-          <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
-            <Trophy className="h-4 w-4 text-emerald-400" />
-            <span>التزام آخر ٧ أيام</span>
-          </div>
-          <div className="tabular-nums mt-2 text-2xl font-black text-emerald-400">
-            {weekPercent}%
-          </div>
+    <section className="salati-view-stack">
+      <div className="salati-history-hero">
+        <div><p>متابعة آخر سبعة أيام</p><h2>{ar.format(total)} <small>من ٣٥ صلاة</small></h2></div>
+        <div><Flame aria-hidden="true" size={19} /><span>{ar.format(streak)} يوم متتالٍ</span></div>
+      </div>
+      <div className="salati-panel">
+        <h2>الأسبوع الأخير</h2>
+        <p className="salati-small">اختر يومًا لعرض الصلوات المسجّلة.</p>
+        <div className="salati-week" aria-label="أيام السجل">
+          {days.map((day) => <button key={day.key} type="button" aria-pressed={selected.key === day.key} onClick={() => setSelectedKey(day.key)}>
+            <span>{day.label}</span>
+            <div className="salati-week-meter" aria-hidden="true"><i style={{ height: `${day.completed * 20}%` }} /></div>
+            <strong>{ar.format(day.completed)} من ٥</strong>
+          </button>)}
         </div>
       </div>
-
-      <div className="surface-card overflow-hidden rounded-2xl">
-        <div className="border-b border-[var(--border-subtle)] px-4 py-3">
-          <h2 className="text-sm font-black">سجل الصلوات (آخر ٧ أيام)</h2>
-          <p className="text-[11px] text-[var(--text-secondary)]">
-            متابعة يومية لكل صلاة من الصلوات الخمس
-          </p>
-        </div>
-
-        <div className="divide-y divide-[var(--border-subtle)]">
-          {days.map((day) => (
-            <div key={day.key} className="flex items-center justify-between gap-2 px-4 py-3">
-              <div className="min-w-0">
-                <div className="text-xs font-extrabold">{day.label}</div>
-                <div className="tabular-nums text-[11px] text-[var(--text-secondary)]">
-                  {day.completed} / 5 صلوات
-                </div>
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                {PRAYER_ORDER.map((id) => {
-                  const rec = day.log?.[id];
-                  const isDone = Boolean(rec?.prayed);
-                  const isLate = rec?.statusWhenPrayed === 'late';
-                  return (
-                    <div
-                      key={id}
-                      title={`${PRAYER_NAMES_AR[id]}: ${isDone ? 'تمت' : 'لم تعلم'}`}
-                      className={`flex h-9 w-11 flex-col items-center justify-center rounded-xl border text-[10px] font-bold ${
-                        isDone
-                          ? isLate
-                            ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
-                            : 'border-emerald-500/40 bg-emerald-500/20 text-emerald-400'
-                          : 'border-[var(--border-subtle)] bg-[var(--bg-input)] text-[var(--text-muted)]'
-                      }`}
-                    >
-                      {isDone ? <Check className="h-3.5 w-3.5" /> : <span>—</span>}
-                      <span className="text-[9px] leading-none">{PRAYER_NAMES_AR[id]}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </div>
+      <div className="salati-panel">
+        <h2>{arabicDigits(formatGregorianDateAr(selected.date))}</h2>
+        <ul className="salati-history-list">
+          {PRAYER_ORDER.map((id) => {
+            const record = selected.log?.[id];
+            return <li key={id}><strong>{PRAYER_NAMES_AR[id]}</strong><span data-done={Boolean(record?.prayed)}>
+              {record?.prayed ? <Check size={15} aria-hidden="true" /> : <Minus size={15} aria-hidden="true" />}
+              {record?.prayed ? (record.statusWhenPrayed === 'late' ? 'سُجّلت بعد الوقت' : 'سُجّلت في وقتها') : 'غير مسجّلة'}
+            </span></li>;
+          })}
+        </ul>
       </div>
     </section>
   );

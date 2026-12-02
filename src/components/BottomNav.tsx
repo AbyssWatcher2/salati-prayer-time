@@ -1,4 +1,5 @@
-import { CalendarDays, CheckSquare, History, Settings } from 'lucide-react';
+import { CalendarDays, ClipboardCheck, History, Settings2, type LucideIcon } from 'lucide-react';
+import { arabicDigits } from './ArabicTime';
 
 export type AppTab = 'today' | 'schedule' | 'history' | 'settings';
 
@@ -9,23 +10,23 @@ interface BottomNavProps {
 }
 
 export function BottomNav({ activeTab, pendingCount, onSelectTab }: BottomNavProps) {
-  const items: Array<{ id: AppTab; label: string; icon: typeof CheckSquare; badge?: number }> = [
-    { id: 'today', label: 'اليوم', icon: CheckSquare, badge: pendingCount > 0 ? pendingCount : undefined },
-    { id: 'schedule', label: 'جدول مصر', icon: CalendarDays },
+  const items: Array<{ id: AppTab; label: string; icon: LucideIcon; badge?: number }> = [
+    { id: 'today', label: 'اليوم', icon: ClipboardCheck, badge: pendingCount > 0 ? pendingCount : undefined },
+    { id: 'schedule', label: 'المواقيت', icon: CalendarDays },
     { id: 'history', label: 'السجل', icon: History },
-    { id: 'settings', label: 'الإعدادات', icon: Settings },
+    { id: 'settings', label: 'الإعدادات', icon: Settings2 },
   ];
 
   return (
     <nav
       aria-label="التنقل الرئيسي"
-      className="fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--border-subtle)] backdrop-blur-xl"
+      className="salati-nav fixed bottom-0 left-0 right-0 z-40 backdrop-blur-xl"
       style={{
         backgroundColor: 'var(--nav-bg)',
         paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))',
       }}
     >
-      <div className="mx-auto grid max-w-lg grid-cols-4 px-2 pt-1.5">
+      <div className="salati-nav-inner">
         {items.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
@@ -34,15 +35,14 @@ export function BottomNav({ activeTab, pendingCount, onSelectTab }: BottomNavPro
               key={item.id}
               type="button"
               onClick={() => onSelectTab(item.id)}
-              className={`relative flex flex-col items-center justify-center gap-0.5 rounded-2xl py-1.5 text-[11px] font-bold transition ${
-                isActive ? 'text-emerald-400' : 'text-[var(--text-secondary)]'
-              }`}
+              aria-current={isActive ? 'page' : undefined}
+              className="salati-nav-item"
             >
               <div className="relative">
-                <Icon className="h-5 w-5" />
+                <Icon size={21} strokeWidth={1.75} aria-hidden="true" />
                 {item.badge !== undefined && (
-                  <span className="tabular-nums absolute -left-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-[9px] font-black text-slate-950">
-                    {item.badge}
+                  <span className="salati-nav-badge" aria-hidden="true">
+                    {arabicDigits(item.badge)}
                   </span>
                 )}
               </div>

@@ -1,5 +1,6 @@
-import { AlertTriangle, BellRing, CheckCircle2, Clock, X } from 'lucide-react';
-import { formatDurationArabic, formatTimeAr } from '../lib/prayerTimes';
+import { AlertTriangle, BellOff, BellRing, CheckCircle2, Clock } from 'lucide-react';
+import { ArabicTime, arabicDigits } from './ArabicTime';
+import { formatDurationArabic } from '../lib/prayerTimes';
 import type { EvaluatedPrayer } from '../lib/reminderEngine';
 import type { PrayerId } from '../types/prayer';
 import type { ActiveAlertInfo } from '../hooks/usePrayerReminderApp';
@@ -83,7 +84,7 @@ export function ActiveReminderBanner({
               {hasOverdue ? 'صلوات لم تُسجّل بعد' : 'حان وقت الصلاة'}
             </h2>
             <span className="shrink-0 whitespace-nowrap rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-bold">
-              كل {intervalMinutes} د
+              كل {arabicDigits(intervalMinutes)} د
             </span>
           </div>
 
@@ -112,11 +113,11 @@ export function ActiveReminderBanner({
                         : 'bg-emerald-500/25 text-emerald-200'
                     }`}
                   >
-                    {isOverdue ? 'فات وقتها' : 'وقتها الآن'}
+                    {isOverdue ? 'انتهى وقتها' : 'حان وقتها'}
                   </span>
                 </div>
                 <p className="mt-0.5 text-[11px] opacity-80">
-                  أذنت {formatTimeAr(p.startTime)} • منذ {elapsed}
+                  الأذان <ArabicTime timestamp={p.startTime} /> · منذ {arabicDigits(elapsed)}
                 </p>
               </div>
 
@@ -136,7 +137,7 @@ export function ActiveReminderBanner({
                   title="إلغاء التذكير"
                   className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-rose-200 transition active:scale-95"
                 >
-                  <X className="h-4 w-4" aria-hidden="true" />
+                  <BellOff size={17} aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -151,7 +152,7 @@ export function ActiveReminderBanner({
           className="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-2xl bg-emerald-500 px-2.5 py-2.5 text-xs sm:text-sm font-black text-slate-950 shadow transition active:scale-[0.98]"
         >
           <CheckCircle2 className="h-4 w-4 shrink-0" />
-          {pendingPrayers.length > 1 ? 'الْحَمْدُ لِلَّهِ، صليتهم كلهم ✓' : 'الْحَمْدُ لِلَّهِ، صليت ✓'}
+          {pendingPrayers.length > 1 ? 'الْحَمْدُ لِلَّهِ، صليتها جميعًا ✓' : 'الْحَمْدُ لِلَّهِ، صليت ✓'}
         </button>
 
         <button

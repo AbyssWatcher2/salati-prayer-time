@@ -132,7 +132,7 @@ export function usePrayerReminderApp() {
     document.documentElement.setAttribute('data-theme', settings.theme);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', settings.theme === 'dark' ? '#050a09' : '#f4f7f5');
+      metaTheme.setAttribute('content', settings.theme === 'dark' ? '#132824' : '#f7f3eb');
     }
   }, [settings.theme]);
 
@@ -236,12 +236,22 @@ export function usePrayerReminderApp() {
   }, [applyPendingAction]);
 
   // Core reminder check function triggered by worker tick & visibility
+  const reminderScheduleRef = useRef<{ key: string; settings: ReminderSettings; schedule: DailySchedule } | null>(null);
   const runReminderCheck = useCallback((tickNow: number) => {
     if (document.visibilityState !== 'visible') return;
     const currentSettings = settingsRef.current;
+    if (!currentSettings.remindersEnabled) return;
     const currentLogs = logsRef.current;
     const currentDateKey = getDateKey(new Date(tickNow));
-    const currentSchedule = calculateDailySchedule(new Date(tickNow), currentSettings);
+    if (reminderScheduleRef.current?.key !== currentDateKey ||
+        reminderScheduleRef.current.settings !== currentSettings) {
+      reminderScheduleRef.current = {
+        key: currentDateKey,
+        settings: currentSettings,
+        schedule: calculateDailySchedule(new Date(tickNow), currentSettings),
+      };
+    }
+    const currentSchedule = reminderScheduleRef.current.schedule;
     const currentDayLog = ensureDayLog(currentLogs[currentDateKey]);
 
     const { duePrayers } = evaluateReminders(
@@ -260,7 +270,7 @@ export function usePrayerReminderApp() {
     const title =
       duePrayers.length === 1
         ? duePrayers[0].status === 'overdue'
-          ? `تذكير: صلاة ${duePrayers[0].arabicName} فات وقتها — قوم صليها`
+          ? `تذكير: صلاة ${duePrayers[0].arabicName} انتهى وقتها ولم تُسجّل`
           : `حان الآن موعد صلاة ${duePrayers[0].arabicName}`
         : `تذكير بالصلاة: ${names}`;
 
@@ -275,7 +285,11 @@ export function usePrayerReminderApp() {
 
     const body = `${details} — اضغط «صليت ✓» لإيقاف التذكير الذي يتكرر كل ${currentSettings.reminderIntervalMinutes} د أثناء فتح التطبيق.`;
 
-    // Record firing first so concurrent ticks cannot double-fire
+    // Reserve the reminder before React commits so an overlapping focus/timer check cannot fire it twice.
+    logsRef.current = {
+      ...currentLogs,
+      [currentDateKey]: recordReminderFired(currentDayLog, prayerIds, tickNow),
+    };
     setLogsByDate((prev) => {
       const latestDayLog = ensureDayLog(prev[currentDateKey]);
       return {
@@ -308,53 +322,21 @@ export function usePrayerReminderApp() {
     }
   }, []);
 
-  // 1-second UI clock for the countdowns
+  // A page timer is enough for foreground reminders and works without a worker.
   useEffect(() => {
-    const id = window.setInterval(() => {
-      setNow(Date.now());
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  // Local reminder ticks only while the app is visible.
-  useEffect(() => {
-    let worker: Worker | null = null;
-    let fallbackId: number | undefined;
-    if (typeof Worker !== 'undefined') {
-      worker = new Worker('./timer-worker.js');
-      worker.onmessage = (event) => {
-        if (event.data?.type === 'TICK') {
-          const tickNow = typeof event.data.now === 'number' ? event.data.now : Date.now();
-          setNow(tickNow);
-          runReminderCheck(tickNow);
-        }
-      };
-      worker.postMessage({ type: 'START', intervalMs: 10000 });
-    } else {
-      fallbackId = window.setInterval(() => {
-        const t = Date.now();
-        setNow(t);
-        runReminderCheck(t);
-      }, 10000);
-    }
-
-    const onVisibility = () => {
-      if (document.visibilityState === 'visible') {
-        const t = Date.now();
-        setNow(t);
-        runReminderCheck(t);
-      }
+    const check = () => {
+      if (document.visibilityState !== 'visible') return;
+      const timestamp = Date.now();
+      setNow(timestamp);
+      runReminderCheck(timestamp);
     };
-    document.addEventListener('visibilitychange', onVisibility);
-    if (!worker) onVisibility();
-
+    const timer = window.setInterval(check, 1000);
+    document.addEventListener('visibilitychange', check);
+    window.addEventListener('focus', check);
     return () => {
-      document.removeEventListener('visibilitychange', onVisibility);
-      if (fallbackId !== undefined) window.clearInterval(fallbackId);
-      if (worker) {
-        worker.postMessage({ type: 'STOP' });
-        worker.terminate();
-      }
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', check);
+      window.removeEventListener('focus', check);
     };
   }, [runReminderCheck]);
 
@@ -486,8 +468,9 @@ export function usePrayerReminderApp() {
   }, []);
 
   const handleRequestNotifications = useCallback(async () => {
-    await unlockAudio();
-    const res = await requestNotificationPermission();
+    const permission = requestNotificationPermission();
+    void unlockAudio();
+    const res = await permission;
     setNotifPerm(res);
     if (res === 'granted') {
       updateSettings({ notificationsEnabled: true });
@@ -513,15 +496,16 @@ export function usePrayerReminderApp() {
 
     const notifSent = await sendPrayerNotification({
       title: 'تجربة تذكير الصلاة — صلاتي',
-      body: `هكذا سيظهر التذكير كل ${settings.reminderIntervalMinutes} دقيقة حتى تضغط «صليت ✓»`,
+      body: 'هذا اختبار فقط، ولا يؤثر في سجل الصلاة.',
+      isTest: true,
       dateKey: todayKey,
       prayerIds: testIds,
       overdue: false,
     });
 
     setActiveAlert({
-      title: 'تجربة التذكير شغالة بنجاح ✓',
-      body: `هيفكرك التطبيق كل ${settings.reminderIntervalMinutes} دقيقة عند دخول وقت الصلاة وحتى بعد انتهاء وقتها لحد ما تضغط «صليت ✓».`,
+      title: 'اختبار التذكير',
+      body: `تعمل تذكيرات صلاتي أثناء فتح التطبيق فقط.`,
       prayerIds: testIds,
       hasOverdue: false,
       isTest: true,
@@ -529,10 +513,10 @@ export function usePrayerReminderApp() {
 
     setTestBannerMsg(
       notifSent
-        ? 'تم إرسال إشعار تجريبي + تشغيل الصوت والاهتزاز.'
+        ? 'قَبِل المتصفح الإشعار التجريبي. تحقّق من مركز الإشعارات.'
         : perm === 'granted'
-          ? 'تم تشغيل الصوت والاهتزاز (تأكد من فتح التطبيق عبر HTTPS لإشعارات الهاتف الكاملة).'
-          : 'تم تشغيل الصوت والاهتزاز! فعل إذن الإشعارات ليصلك التنبيه في الخلفية.',
+          ? 'لم يقبل المتصفح الإشعار التجريبي رغم تفعيل الإذن.'
+          : 'لم يُرسل إشعار إلى الهاتف. تحقّق من إذن الإشعارات ودعم المتصفح.',
     );
     window.setTimeout(() => setTestBannerMsg(null), 5000);
   }, [

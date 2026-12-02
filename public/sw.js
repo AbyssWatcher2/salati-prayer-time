@@ -1,10 +1,11 @@
-const CACHE_NAME = 'salati-egypt-v4';
+const CACHE_NAME = 'salati-egypt-v8';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './timer-worker.js',
   './icons/icon-192.png',
+  './icons/salati.svg',
   './icons/icon-512.png',
 ];
 
@@ -45,7 +46,11 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then((cache) => cache.addAll(SHELL_ASSETS))
+      .then(async (cache) => {
+        const manifest = await fetch('./precache.json', { cache: 'no-cache' });
+        const files = manifest.ok ? await manifest.json() : [];
+        await cache.addAll([...SHELL_ASSETS, ...files.map((file) => './' + file)]);
+      })
       .then(() => self.skipWaiting()),
   );
 });

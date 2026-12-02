@@ -1,6 +1,8 @@
 import {
   Bell,
   Download,
+  ChevronDown,
+  Palette,
   MapPin,
   Moon,
   Navigation,
@@ -10,6 +12,7 @@ import {
   Sun,
   Volume2,
 } from 'lucide-react';
+import { arabicDigits } from './ArabicTime';
 import { EGYPT_GOVERNORATES } from '../data/egyptGovernorates';
 import { PRAYER_NAMES_AR, PRAYER_ORDER } from '../lib/prayerTimes';
 import type { NotificationPermState } from '../lib/notifications';
@@ -52,14 +55,13 @@ export function SettingsSheet({
   onResetOffsets,
 }: SettingsSheetProps) {
   return (
-    <section className="space-y-4">
-      {/* Notifications & Test */}
-      <div className="surface-card rounded-2xl p-4 space-y-3">
+    <section className="salati-view-stack">
+      <p className="salati-settings-intro">خصّص صلاتي كما يناسبك. تبقى إعداداتك وسجلّك على هذا الجهاز.</p>
+      <details className="salati-setting-group" open>
+        <summary><Bell size={20} /><span><strong>التذكيرات والصوت</strong><small>الإذن، النغمة، وتكرار التنبيه</small></span><ChevronDown size={17} /></summary>
+        <div className="salati-setting-body space-y-3">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Bell className="h-5 w-5 text-emerald-400" />
-            <h2 className="text-sm font-black">التنبيهات والصوت</h2>
-          </div>
+          <strong className="text-xs">إذن إشعارات الهاتف</strong>
           <span
             className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
               notifPerm === 'granted'
@@ -68,22 +70,22 @@ export function SettingsSheet({
             }`}
           >
             {notifPerm === 'granted'
-              ? 'الإشعارات مفعلة ✓'
+              ? 'الإشعارات مسموح بها'
               : notifPerm === 'denied'
-                ? 'الإشعارات مرفوضة'
+                ? 'الإذن مرفوض'
                 : notifPerm === 'unsupported'
                   ? 'غير مدعومة هنا'
-                  : 'تحتاج تفعيل'}
+                  : 'لم يُطلب الإذن بعد'}
           </span>
         </div>
 
         <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-xl bg-[var(--bg-input)] p-3 text-xs">
           <span>
             <span id="automatic-reminders-title" className="block font-extrabold">
-              تفعيل التذكير التلقائي بالصلاة (اختياري)
+              تذكير الصلاة
             </span>
             <span id="automatic-reminders-description" className="text-[11px] text-[var(--text-secondary)]">
-              التذكير يعمل أثناء فتح صلاتي فقط. لا تُرسل تنبيهات عند إغلاقه.
+              يعمل أثناء عرض صلاتي فقط، وليس عند قفل الهاتف.
             </span>
           </span>
           <input
@@ -97,8 +99,10 @@ export function SettingsSheet({
           />
         </label>
 
+        {notifPerm === 'denied' && <p className="salati-small">غيّر إذن صلاتي من إعدادات إشعارات الهاتف أو المتصفح، ثم افتح التطبيق من جديد.</p>}
+        {notifPerm === 'unsupported' && <p className="salati-small">إشعارات الهاتف غير متاحة هنا. يمكنك استخدام التنبيه داخل صلاتي أثناء فتحه.</p>}
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {notifPerm !== 'granted' && notifPerm !== 'unsupported' && (
+          {notifPerm === 'default' && (
             <button
               type="button"
               onClick={() => void onRequestNotifications()}
@@ -115,7 +119,7 @@ export function SettingsSheet({
             className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-2.5 text-xs font-black text-emerald-300 transition active:scale-95"
           >
             <Volume2 className="h-4 w-4" />
-            جرب التذكير الآن
+            اختبار التذكير الآن
           </button>
         </div>
 
@@ -142,7 +146,7 @@ export function SettingsSheet({
                     : 'border border-[var(--border-subtle)] bg-[var(--bg-input)] text-[var(--text-primary)]'
                 }`}
               >
-                {mins} د
+                {arabicDigits(mins)} د
               </button>
             ))}
           </div>
@@ -153,10 +157,10 @@ export function SettingsSheet({
           <label className="flex items-center justify-between gap-3 rounded-xl bg-[var(--bg-input)] p-3 text-xs">
             <div>
               <span className="block font-extrabold">
-                استمرار التذكير حتى بعد انتهاء وقت الصلاة
+                التذكير بعد انتهاء الوقت
               </span>
               <span className="text-[11px] text-[var(--text-secondary)]">
-                هيفضل يفكرك كل {settings.reminderIntervalMinutes} د لحد ما تضغط «صليت ✓»
+                يتكرر أثناء فتح التطبيق إلى أن تسجّل الصلاة
               </span>
             </div>
             <input
@@ -169,9 +173,9 @@ export function SettingsSheet({
 
           <label className="flex items-center justify-between gap-3 rounded-xl bg-[var(--bg-input)] p-3 text-xs">
             <div>
-              <span className="block font-extrabold">إظهار صلوات أمس غير المعلمة</span>
+              <span className="block font-extrabold">إظهار صلوات أمس غير المسجّلة</span>
               <span className="text-[11px] text-[var(--text-secondary)]">
-                تظهر في قائمة اليوم لتعليمها قضاء أو تخطيها
+                تظهر في قائمة اليوم لتسجيلها أو تخطّيها
               </span>
             </div>
             <input
@@ -183,7 +187,7 @@ export function SettingsSheet({
           </label>
 
           <label className="flex items-center justify-between gap-3 rounded-xl bg-[var(--bg-input)] p-3 text-xs">
-            <span className="font-extrabold">اهتزاز الموبايل مع التذكير</span>
+            <span className="font-extrabold">اهتزاز الهاتف مع التذكير</span>
             <input
               type="checkbox"
               checked={settings.vibrationEnabled}
@@ -197,6 +201,7 @@ export function SettingsSheet({
         <div>
           <label className="block text-xs font-bold text-[var(--text-secondary)]">نغمة التذكير</label>
           <select
+            aria-label="نغمة التذكير"
             value={settings.sound}
             onChange={(e) => onUpdateSettings({ sound: e.target.value as SoundChoice })}
             className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2.5 text-xs font-bold text-[var(--text-primary)] outline-none focus:border-emerald-500"
@@ -208,17 +213,14 @@ export function SettingsSheet({
             ))}
           </select>
         </div>
-      </div>
-
-      {/* Location & Calculation */}
-      <div className="surface-card rounded-2xl p-4 space-y-3">
-        <div className="flex items-center gap-2">
-          <MapPin className="h-5 w-5 text-emerald-400" />
-          <h2 className="text-sm font-black">المحافظة وطريقة الحساب (مصر)</h2>
         </div>
-
+      </details>
+      <details className="salati-setting-group">
+        <summary><MapPin size={20} /><span><strong>الموقع وطريقة الحساب</strong><small>المحافظة، العصر، وضبط الدقائق</small></span><ChevronDown size={17} /></summary>
+        <div className="salati-setting-body space-y-3">
         <div className="flex items-center gap-2">
           <select
+            aria-label="اختر المحافظة"
             value={settings.customLocation ? '__gps__' : settings.governorateId}
             onChange={(e) => {
               if (e.target.value !== '__gps__') {
@@ -286,35 +288,6 @@ export function SettingsSheet({
           </div>
         </div>
 
-        {/* Theme */}
-        <div className="flex items-center justify-between gap-2 rounded-xl bg-[var(--bg-input)] p-3 text-xs">
-          <div>
-            <span className="block font-extrabold">المظهر (Theme)</span>
-            <span className="text-[11px] text-[var(--text-secondary)]">
-              الوضع الداكن مريح للعين ويوفر طاقة شاشات OLED/AMOLED
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() =>
-              onUpdateSettings({ theme: settings.theme === 'dark' ? 'light' : 'dark' })
-            }
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] px-3 py-1.5 font-bold"
-          >
-            {settings.theme === 'dark' ? (
-              <>
-                <Moon className="h-4 w-4 text-amber-400" />
-                داكن
-              </>
-            ) : (
-              <>
-                <Sun className="h-4 w-4 text-amber-500" />
-                فاتح
-              </>
-            )}
-          </button>
-        </div>
-
         {/* Fine tune offsets */}
         <div className="pt-1">
           <div className="flex items-center justify-between">
@@ -354,15 +327,45 @@ export function SettingsSheet({
             ))}
           </div>
         </div>
-      </div>
-
-      {/* Universal Mobile Guide (Android & iPhone) */}
-      <div className="surface-card rounded-2xl border border-amber-500/30 p-4 space-y-3">
-        <div className="flex items-center gap-2 text-amber-400">
-          <Smartphone className="h-5 w-5" />
-          <h2 className="text-sm font-black">تثبيت التطبيق على الهاتف (أندرويد وآيفون)</h2>
+        </div>
+      </details>
+      <details className="salati-setting-group">
+        <summary><Palette size={20} /><span><strong>المظهر</strong><small>فاتح أو داكن</small></span><ChevronDown size={17} /></summary>
+        <div className="salati-setting-body">
+        {/* Theme */}
+        <div className="flex items-center justify-between gap-2 rounded-xl bg-[var(--bg-input)] p-3 text-xs">
+          <div>
+            <span className="block font-extrabold">نمط العرض</span>
+            <span className="text-[11px] text-[var(--text-secondary)]">
+              اختر بين المظهر الفاتح والداكن.
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() =>
+              onUpdateSettings({ theme: settings.theme === 'dark' ? 'light' : 'dark' })
+            }
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] px-3 py-1.5 font-bold"
+          >
+            {settings.theme === 'dark' ? (
+              <>
+                <Moon className="h-4 w-4 text-amber-400" />
+                داكن
+              </>
+            ) : (
+              <>
+                <Sun className="h-4 w-4 text-amber-500" />
+                فاتح
+              </>
+            )}
+          </button>
         </div>
 
+        </div>
+      </details>
+      <details className="salati-setting-group">
+        <summary><Smartphone size={20} /><span><strong>التثبيت على الهاتف</strong><small>آيفون وأندرويد</small></span><ChevronDown size={17} /></summary>
+        <div className="salati-setting-body space-y-3">
         {canInstallPwa && (
           <button
             type="button"
@@ -376,7 +379,7 @@ export function SettingsSheet({
 
         <div className="space-y-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
           <div className="rounded-xl bg-[var(--bg-input)] p-3 space-y-1">
-            <p className="font-extrabold text-emerald-400">لهواتف أندرويد (Android):</p>
+            <p className="font-extrabold text-emerald-400">على أندرويد</p>
             <p>
               ١. افتح الرابط في <strong className="text-[var(--text-primary)]">Chrome</strong> واضغط{' '}
               <strong className="text-[var(--text-primary)]">⋮ ← إضافة إلى الشاشة الرئيسية</strong>.
@@ -387,11 +390,11 @@ export function SettingsSheet({
           </div>
 
           <div className="rounded-xl bg-[var(--bg-input)] p-3 space-y-1">
-            <p className="font-extrabold text-amber-400">لهواتف آيفون (iPhone / iOS):</p>
+            <p className="font-extrabold text-amber-400">على آيفون</p>
             <p>
               ١. افتح الرابط في متصفح <strong className="text-[var(--text-primary)]">Safari</strong>{' '}
-              واضغط زر المشاركة <strong className="text-[var(--text-primary)]">(Share)</strong> ثم{' '}
-              <strong className="text-[var(--text-primary)]">إضافة إلى الشاشة الرئيسية (Add to Home Screen)</strong>.
+              واضغط زر <strong className="text-[var(--text-primary)]">المشاركة</strong> ثم{' '}
+              <strong className="text-[var(--text-primary)]">إضافة إلى الشاشة الرئيسية</strong>.
             </p>
             <p>
               ٢. افتح التطبيق من أيقونته على الشاشة الرئيسية ثم اضغط{' '}
@@ -407,7 +410,8 @@ export function SettingsSheet({
             </span>
           </p>
         </div>
-      </div>
+        </div>
+      </details>
     </section>
   );
 }
