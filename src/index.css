@@ -127,15 +127,15 @@ button {
 [data-theme="light"] .pulse-alert .text-amber-300 { color: #e8cf95; }
 .salati-container { width: min(100%, 39rem); margin-inline: auto; padding-inline: clamp(.8rem, 4.5vw, 1.5rem); }
 .salati-container > * + * { margin-top: .95rem; }
-.salati-top, .salati-brand, .salati-dayline, .salati-daily-progress, .salati-countdown { display: flex; align-items: center; }
+.salati-top, .salati-brand, .salati-dayline, .salati-countdown { display: flex; align-items: center; }
 .salati-top, .salati-dayline { justify-content: space-between; gap: .55rem; }
 .salati-brand { gap: .65rem; }
 .salati-brand strong, .salati-brand div > span { display: block; }
 .salati-brand strong { font-size: 1.63rem; line-height: 1.13; font-weight: 900; letter-spacing: -.03em; }
 .salati-brand div > span { margin-top: .17rem; font-size: .73rem; color: var(--text-secondary); }
-.salati-brand-icon, .salati-icon-button, .salati-daily-progress button { display: inline-grid; place-items: center; }
+.salati-brand-icon, .salati-icon-button { display: inline-grid; place-items: center; }
 .salati-brand-icon { width: 2.65rem; height: 2.65rem; border-radius: .92rem; color: #f1d5a2; background: #20483a; }
-.salati-icon-button, .salati-daily-progress button { width: 2.75rem; height: 2.75rem; border-radius: .9rem; background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--salati-accent); }
+.salati-icon-button { width: 2.75rem; height: 2.75rem; border-radius: .9rem; background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--salati-accent); }
 .salati-dayline { margin-bottom: .6rem; }
 .salati-dayline p { font-size: .88rem; font-weight: 800; }
 .salati-dayline div > span { display: block; font-size: .7rem; color: var(--text-secondary); }
@@ -158,15 +158,9 @@ button {
 .salati-hero-footer { display: flex; align-items: center; gap: .65rem; position: relative; z-index: 1; margin-top: .64rem; padding: .2rem 0; font-size: .65rem; color: #d0e3d7; }
 .salati-time-progress { flex: 1; height: .2rem; border-radius: 99px; background: #e4d5ae45; overflow: hidden; }
 .salati-time-progress span { display: block; height: 100%; background: #e3bc79; }
-.salati-daily-progress { gap: .58rem; margin-top: .65rem; padding: .55rem .65rem; border-radius: 1rem; border: 1px solid var(--border-subtle); background: var(--bg-card); }
-.salati-daily-progress div:first-child { min-width: 0; }
-.salati-daily-progress strong, .salati-daily-progress div:first-child span { display: block; }
-.salati-daily-progress strong { font-size: .83rem; }
-.salati-daily-progress div:first-child span { font-size: .68rem; color: var(--text-secondary); }
 .salati-segments { margin-inline-start: auto; display: flex; gap: .2rem; }
 .salati-segments i { display: block; width: clamp(.45rem, 3vw, .95rem); height: .27rem; border-radius: 99px; background: var(--border-subtle); }
 .salati-segments i[data-complete="true"] { background: var(--salati-accent); }
-.salati-daily-progress button { flex-shrink: 0; }
 .salati-prayers { display: grid; gap: .7rem; }
 .salati-section-title, .salati-page-title { font-weight: 900; }
 .salati-section-title { font-size: 1.21rem; }
@@ -256,3 +250,30 @@ html { font-family: Tajawal, system-ui, sans-serif; }
 .salati-setting-group[open] summary > svg:last-child { transform: rotate(180deg); }
 .salati-setting-body { padding: .65rem .8rem .8rem; border-top: 1px solid var(--border-subtle); }
 :where(button, summary, select, a, input):focus-visible { outline: 2px solid var(--salati-accent); outline-offset: 2px; }
+
+/* Arabic text rhythm, consistent touch targets, and directional numbers. */
+.salati-container { --salati-ui-weight: 700; padding-inline: clamp(.85rem, 4.5vw, 1.5rem); }
+.salati-container h2, .salati-container h3, .salati-container .font-black,
+.salati-container .font-extrabold, .salati-container .salati-panel h2 { font-weight: var(--salati-ui-weight); }
+.salati-container p, .salati-container small { line-height: 1.55; }
+.salati-container .salati-brand-icon { overflow: hidden; }
+.salati-brand { gap: .6rem; }
+.salati-brand strong { line-height: 1.04; }
+.salati-hero h1 { font-size: clamp(1.75rem, 7.8vw, 2.85rem); line-height: 1.32; }
+.salati-hero-copy { max-inline-size: 84%; }
+.salati-countdown bdi { letter-spacing: 0; font-weight: 700; font-size: 1.56rem; }
+.salati-clock { display: inline-block; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.salati-checklist-progress { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .55rem; color: var(--text-secondary); font-size: .82rem; line-height: 1.5; }
+.salati-checklist-progress .salati-segments { margin-inline-start: 0; }
+.salati-unlogged { color: var(--salati-gold-ink); }
+.salati-current-shortcut strong { font-size: 1.15rem; font-weight: 700; }
+.salati-current-done { display: flex; align-items: center; gap: .3rem; color: var(--salati-accent); font-size: .88rem; font-weight: 700; }
+.salati-prayer-card [aria-pressed] { font-weight: 700; }
+.salati-log-button { min-width: 3.9rem; }
+.salati-prayer-card[data-status="prayed"] .salati-log-button { color: var(--salati-accent); }
+.salati-mute-button[aria-pressed="false"] { color: var(--salati-accent); }
+.salati-nav-badge { position: absolute; inset-inline-end: -.58rem; top: -.42rem; min-inline-size: 1rem; min-block-size: 1rem; border-radius: 999px; display: grid; place-items: center; padding-inline: .16rem; border: 1px solid var(--nav-bg); background: #efd59a; color: #473212; font-size: .66rem; line-height: 1; font-weight: 700; }
+.salati-nav-item { font-size: .74rem; font-weight: 700; }
+.salati-container select, .salati-container input[type="number"] { font-size: 1rem; }
+.salati-setting-group summary strong { font-size: 1rem; }
+.salati-time-row small { font-weight: 700; }

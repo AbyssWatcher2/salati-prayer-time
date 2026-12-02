@@ -1,8 +1,8 @@
 import { Bell, BellOff, Check, CheckCircle2, Clock, RotateCcw, Sun, X } from 'lucide-react';
+import { ArabicTime, arabicDigits } from './ArabicTime';
 import {
   formatDurationArabic,
   formatShortMMSS,
-  formatTimeAr,
 } from '../lib/prayerTimes';
 import { getNextReminderAt, getPrayerStatus } from '../lib/reminderEngine';
 import type {
@@ -17,6 +17,7 @@ interface PrayerChecklistProps {
   now: number;
   schedule: DailySchedule;
   dayLog: DayLog;
+  prayedCount: number;
   settings: ReminderSettings;
   yesterdayUnprayed: PrayerScheduleItem[];
   onTogglePrayer: (id: PrayerId) => void;
@@ -30,6 +31,7 @@ export function PrayerChecklist({
   now,
   schedule,
   dayLog,
+  prayedCount,
   settings,
   yesterdayUnprayed,
   onTogglePrayer,
@@ -58,17 +60,17 @@ export function PrayerChecklist({
             ) : (
               <BellOff className="h-4 w-4" aria-hidden="true" />
             )}
-            {settings.remindersEnabled ? 'التذكير: مفعّل' : 'التذكير: متوقف'}
+            {settings.remindersEnabled ? 'التذكير مفعّل' : 'التذكير متوقّف'}
           </button>
         </div>
-        <p className="text-xs text-[var(--text-secondary)]">
-          التذكيرات تعمل أثناء فتح التطبيق فقط.
-          {unlogged > 0 && (
-            <span className="mt-1 block font-semibold text-amber-400">
-              صلوات انتهى وقتها ولم تُسجّل: {unlogged}
-            </span>
-          )}
-        </p>
+        <div className="salati-checklist-progress">
+          <span>سُجّل {arabicDigits(prayedCount)} من ٥</span>
+          <div className="salati-segments" aria-hidden="true">
+            {[0, 1, 2, 3, 4].map((i) => <i key={i} data-complete={i < prayedCount} />)}
+          </div>
+          {unlogged > 0 && <span className="salati-unlogged">لم يُسجّل بعد انتهاء الوقت: {arabicDigits(unlogged)}</span>}
+        </div>
+        <p className="salati-small">تعمل التذكيرات أثناء عرض التطبيق فقط.</p>
       </div>
 
       <div className="space-y-2.5">
@@ -81,7 +83,7 @@ export function PrayerChecklist({
 
           const isPrayed = status === 'prayed';
           const isMuted = status === 'muted';
-          const muteLabel = isMuted ? 'تفعيل التذكير' : 'إلغاء التذكير';
+          const muteLabel = isMuted ? `إعادة تذكير ${prayer.arabicName}` : `إيقاف تذكير ${prayer.arabicName}`;
           const isDue = status === 'due';
           const isOverdue = status === 'overdue';
           const isUpcoming = status === 'upcoming';
@@ -109,20 +111,20 @@ export function PrayerChecklist({
                       {isPrayed && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold text-emerald-400">
                           <Check className="h-3 w-3" />
-                          {record.statusWhenPrayed === 'late' ? 'تمت (قضاء)' : 'تمت في وقتها'}
+                          {record.statusWhenPrayed === 'late' ? 'سُجّلت بعد الوقت' : 'سُجّلت في وقتها'}
                         </span>
                       )}
 
                       {isMuted && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-slate-500/20 px-2 py-0.5 text-[11px] font-bold text-[var(--text-secondary)]">
-                          تم إيقاف التذكير
+                          التذكير متوقّف
                         </span>
                       )}
 
                       {isDue && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2 py-0.5 text-[11px] font-bold text-emerald-300">
                           <Bell className="h-3 w-3" />
-                          وقت الصلاة الآن
+                          حان وقتها
                         </span>
                       )}
 
@@ -143,19 +145,19 @@ export function PrayerChecklist({
                       <span>
                         الأذان:{' '}
                         <strong className="tabular-nums text-[var(--text-primary)]">
-                          {formatTimeAr(prayer.startTime)}
+                          <ArabicTime timestamp={prayer.startTime} />
                         </strong>
                       </span>
                       <span>
                         ينتهي:{' '}
-                        <span className="tabular-nums">{formatTimeAr(prayer.endTime)}</span>
+                        <span className="tabular-nums"><ArabicTime timestamp={prayer.endTime} /></span>
                       </span>
                     </div>
 
                     {/* Dynamic sub-line */}
                     {isPrayed && record.prayedAt ? (
                       <p className="mt-1 text-[11px] font-medium text-emerald-400/90">
-                        صليتها الساعة <span className="tabular-nums">{formatTimeAr(record.prayedAt)}</span> • التذكير متوقف
+                        سُجّلت الساعة <ArabicTime timestamp={record.prayedAt} />
                       </p>
                     ) : isDue && nextReminderRemainingMs !== null ? (
                       <p className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-amber-400">
@@ -163,13 +165,13 @@ export function PrayerChecklist({
                         <span>
                           التذكير التالي بعد{' '}
                           <span className="tabular-nums font-extrabold">
-                            {formatShortMMSS(nextReminderRemainingMs)}
+                            <bdi dir="ltr">{arabicDigits(formatShortMMSS(nextReminderRemainingMs))}</bdi>
                           </span>
                         </span>
                       </p>
                     ) : isDue ? (
                       <p className="mt-1 text-[11px] text-emerald-400">
-                        متبقي على خروج الوقت: {formatDurationArabic(prayer.endTime - now)}
+                        الوقت المتبقّي: {formatDurationArabic(prayer.endTime - now)}
                       </p>
                     ) : null}
                   </div>
@@ -204,9 +206,9 @@ export function PrayerChecklist({
                         aria-pressed={isMuted}
                       >
                         {isMuted ? (
-                          <BellOff className="h-5 w-5" aria-hidden="true" />
+                          <BellOff size={18} aria-hidden="true" />
                         ) : (
-                          <X className="h-5 w-5" aria-hidden="true" />
+                          <Bell size={18} aria-hidden="true" />
                         )}
                       </button>
                     )}
@@ -219,11 +221,11 @@ export function PrayerChecklist({
                 <div className="flex items-center justify-between rounded-xl border border-dashed border-[var(--border-subtle)] px-3.5 py-2 text-xs text-[var(--text-secondary)]">
                   <div className="flex items-center gap-2">
                     <Sun className="h-4 w-4 text-amber-400" />
-                    <span className="font-semibold">الشُّرُوق · مرجع لنهاية وقت الفجر</span>
+                    <span className="font-semibold">الشُّرُوق · نهاية وقت الفجر</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="tabular-nums font-bold text-[var(--text-primary)]">
-                      {formatTimeAr(schedule.sunrise)}
+                      <ArabicTime timestamp={schedule.sunrise} />
                     </span>
                     {now < schedule.sunrise && (
                       <span className="text-[11px] text-amber-400">
@@ -258,12 +260,12 @@ export function PrayerChecklist({
                     onClick={() => onMarkYesterdayPrayer(p.id)}
                     className="rounded-lg bg-emerald-500/20 px-2.5 py-1 font-bold text-emerald-400"
                   >
-                    صليتها قضاء ✓
+                    تسجيل الصلاة
                   </button>
                   <button
                     type="button"
                     onClick={() => onDismissYesterdayPrayer(p.id)}
-                    aria-label="تجاهل"
+                    aria-label={`إخفاء ${p.arabicName} من تذكيرات الأمس`}
                     className="rounded-lg p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                   >
                     <X className="h-4 w-4" />

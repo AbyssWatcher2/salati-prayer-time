@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Check, Flame, Minus } from 'lucide-react';
 import { formatGregorianDateAr, formatShortDateAr, getDateKey, PRAYER_NAMES_AR, PRAYER_ORDER, shiftEgyptDate } from '../lib/prayerTimes';
+import { arabicDigits } from './ArabicTime';
 import { countPrayedInDay } from '../lib/reminderEngine';
 import type { LogsByDate } from '../types/prayer';
 
@@ -13,7 +14,7 @@ export function WeekHistory({ now, logsByDate, streak }: WeekHistoryProps) {
     const date = shiftEgyptDate(new Date(now), -idx);
     const key = getDateKey(date);
     const log = logsByDate[key];
-    return { key, date, label: idx === 0 ? 'اليوم' : idx === 1 ? 'أمس' : formatShortDateAr(date), log, completed: countPrayedInDay(log) };
+    return { key, date, label: idx === 0 ? 'اليوم' : idx === 1 ? 'أمس' : arabicDigits(formatShortDateAr(date)), log, completed: countPrayedInDay(log) };
   });
   const total = days.reduce((sum, d) => sum + d.completed, 0);
   const selected = days.find(d => d.key === selectedKey) ?? days[0];
@@ -31,18 +32,18 @@ export function WeekHistory({ now, logsByDate, streak }: WeekHistoryProps) {
           {days.map((day) => <button key={day.key} type="button" aria-pressed={selected.key === day.key} onClick={() => setSelectedKey(day.key)}>
             <span>{day.label}</span>
             <div className="salati-week-meter" aria-hidden="true"><i style={{ height: `${day.completed * 20}%` }} /></div>
-            <strong>{ar.format(day.completed)} / ٥</strong>
+            <strong>{ar.format(day.completed)} من ٥</strong>
           </button>)}
         </div>
       </div>
       <div className="salati-panel">
-        <h2>{formatGregorianDateAr(selected.date)}</h2>
+        <h2>{arabicDigits(formatGregorianDateAr(selected.date))}</h2>
         <ul className="salati-history-list">
           {PRAYER_ORDER.map((id) => {
             const record = selected.log?.[id];
             return <li key={id}><strong>{PRAYER_NAMES_AR[id]}</strong><span data-done={Boolean(record?.prayed)}>
               {record?.prayed ? <Check size={15} aria-hidden="true" /> : <Minus size={15} aria-hidden="true" />}
-              {record?.prayed ? (record.statusWhenPrayed === 'late' ? 'مسجّلة بعد الوقت' : 'مسجّلة في الوقت') : 'غير مسجّلة'}
+              {record?.prayed ? (record.statusWhenPrayed === 'late' ? 'سُجّلت بعد الوقت' : 'سُجّلت في وقتها') : 'غير مسجّلة'}
             </span></li>;
           })}
         </ul>

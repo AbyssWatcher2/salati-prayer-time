@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, MoonStar, Settings2 } from 'lucide-react';
+import { Check, CircleCheck, Settings2 } from 'lucide-react';
 import { ActiveReminderBanner } from './components/ActiveReminderBanner';
 import { BottomNav, type AppTab } from './components/BottomNav';
 import { EgyptScheduleTable } from './components/EgyptScheduleTable';
@@ -7,7 +7,7 @@ import { HeaderCard } from './components/HeaderCard';
 import { PrayerChecklist } from './components/PrayerChecklist';
 import { SettingsSheet } from './components/SettingsSheet';
 import { WeekHistory } from './components/WeekHistory';
-import { formatTimeAr } from './lib/prayerTimes';
+import { ArabicTime } from './components/ArabicTime';
 import { usePrayerReminderApp } from './hooks/usePrayerReminderApp';
 
 export function App() {
@@ -27,7 +27,7 @@ export function App() {
       <main className="salati-container">
         <div className="salati-top">
           <div className="salati-brand">
-            <span className="salati-brand-icon"><MoonStar size={22} aria-hidden="true" /></span>
+            <span className="salati-brand-icon"><img src="./icons/salati.svg" alt="" width="42" height="42" /></span>
             <div><strong>صلاتي</strong><span>مواقيت الصلاة في مصر</span></div>
           </div>
           {activeTab !== 'settings' && <button type="button" onClick={() => openTab('settings')} className="salati-icon-button" aria-label="فتح الإعدادات"><Settings2 size={20} aria-hidden="true" /></button>}
@@ -38,7 +38,6 @@ export function App() {
             now={app.now}
             locationLabel={app.locationLabel}
             nextPrayer={app.nextPrayer}
-            prayedCountToday={app.prayedCountToday}
             onOpenSchedule={() => openTab('schedule')}
           />
         )}
@@ -60,21 +59,26 @@ export function App() {
 
         {activeTab === 'today' && (
           <>
-            {currentPrayer && !app.todayLog[currentPrayer.id].prayed && (
+            {currentPrayer && (
               <section className="salati-current-shortcut" aria-label="الصلاة الحالية">
                 <div>
-                  <span>الصلاة الحالية · حتى <bdi>{formatTimeAr(currentPrayer.endTime)}</bdi></span>
+                  <span>الصلاة الحالية · حتى <ArabicTime timestamp={currentPrayer.endTime} /></span>
                   <strong>{currentPrayer.arabicName}</strong>
                 </div>
-                <button type="button" onClick={() => app.togglePrayer(currentPrayer.id)} aria-label={`سجّل صلاة ${currentPrayer.arabicName} الحالية`}>
-                  <Check size={17} aria-hidden="true" /> صليت
-                </button>
+                {app.todayLog[currentPrayer.id].prayed ? (
+                  <span className="salati-current-done" role="status"><CircleCheck size={17} aria-hidden="true" /> سُجّلت</span>
+                ) : (
+                  <button type="button" onClick={() => app.togglePrayer(currentPrayer.id)} aria-label={`سجّل صلاة ${currentPrayer.arabicName} الحالية`}>
+                    <Check size={17} aria-hidden="true" /> صلّيت
+                  </button>
+                )}
               </section>
             )}
             <PrayerChecklist
               now={app.now}
               schedule={app.schedule}
               dayLog={app.todayLog}
+              prayedCount={app.prayedCountToday}
               settings={app.settings}
               yesterdayUnprayed={app.yesterdayUnprayed}
               onTogglePrayer={(id) => app.togglePrayer(id)}

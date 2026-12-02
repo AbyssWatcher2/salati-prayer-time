@@ -1,10 +1,11 @@
-const CACHE_NAME = 'salati-egypt-v6';
+const CACHE_NAME = 'salati-egypt-v7';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './timer-worker.js',
   './icons/icon-192.png',
+  './icons/salati.svg',
   './icons/icon-512.png',
 ];
 

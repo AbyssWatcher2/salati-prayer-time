@@ -12,6 +12,7 @@ import {
   Sun,
   Volume2,
 } from 'lucide-react';
+import { arabicDigits } from './ArabicTime';
 import { EGYPT_GOVERNORATES } from '../data/egyptGovernorates';
 import { PRAYER_NAMES_AR, PRAYER_ORDER } from '../lib/prayerTimes';
 import type { NotificationPermState } from '../lib/notifications';
@@ -69,22 +70,22 @@ export function SettingsSheet({
             }`}
           >
             {notifPerm === 'granted'
-              ? 'الإشعارات مفعلة ✓'
+              ? 'الإشعارات مسموح بها'
               : notifPerm === 'denied'
-                ? 'الإشعارات مرفوضة'
+                ? 'الإذن مرفوض'
                 : notifPerm === 'unsupported'
                   ? 'غير مدعومة هنا'
-                  : 'تحتاج تفعيل'}
+                  : 'لم يُطلب الإذن بعد'}
           </span>
         </div>
 
         <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-xl bg-[var(--bg-input)] p-3 text-xs">
           <span>
             <span id="automatic-reminders-title" className="block font-extrabold">
-              تفعيل التذكير التلقائي بالصلاة (اختياري)
+              تذكير الصلاة
             </span>
             <span id="automatic-reminders-description" className="text-[11px] text-[var(--text-secondary)]">
-              التذكير يعمل أثناء فتح صلاتي فقط. لا تُرسل تنبيهات عند إغلاقه.
+              يعمل أثناء عرض صلاتي فقط، وليس عند قفل الهاتف.
             </span>
           </span>
           <input
@@ -145,7 +146,7 @@ export function SettingsSheet({
                     : 'border border-[var(--border-subtle)] bg-[var(--bg-input)] text-[var(--text-primary)]'
                 }`}
               >
-                {mins} د
+                {arabicDigits(mins)} د
               </button>
             ))}
           </div>
@@ -156,7 +157,7 @@ export function SettingsSheet({
           <label className="flex items-center justify-between gap-3 rounded-xl bg-[var(--bg-input)] p-3 text-xs">
             <div>
               <span className="block font-extrabold">
-                استمرار التذكير حتى بعد انتهاء وقت الصلاة
+                التذكير بعد انتهاء الوقت
               </span>
               <span className="text-[11px] text-[var(--text-secondary)]">
                 يتكرر أثناء فتح التطبيق إلى أن تسجّل الصلاة
@@ -378,7 +379,7 @@ export function SettingsSheet({
 
         <div className="space-y-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
           <div className="rounded-xl bg-[var(--bg-input)] p-3 space-y-1">
-            <p className="font-extrabold text-emerald-400">لهواتف أندرويد (Android):</p>
+            <p className="font-extrabold text-emerald-400">على أندرويد</p>
             <p>
               ١. افتح الرابط في <strong className="text-[var(--text-primary)]">Chrome</strong> واضغط{' '}
               <strong className="text-[var(--text-primary)]">⋮ ← إضافة إلى الشاشة الرئيسية</strong>.
@@ -389,11 +390,11 @@ export function SettingsSheet({
           </div>
 
           <div className="rounded-xl bg-[var(--bg-input)] p-3 space-y-1">
-            <p className="font-extrabold text-amber-400">لهواتف آيفون (iPhone / iOS):</p>
+            <p className="font-extrabold text-amber-400">على آيفون</p>
             <p>
               ١. افتح الرابط في متصفح <strong className="text-[var(--text-primary)]">Safari</strong>{' '}
-              واضغط زر المشاركة <strong className="text-[var(--text-primary)]">(Share)</strong> ثم{' '}
-              <strong className="text-[var(--text-primary)]">إضافة إلى الشاشة الرئيسية (Add to Home Screen)</strong>.
+              واضغط زر <strong className="text-[var(--text-primary)]">المشاركة</strong> ثم{' '}
+              <strong className="text-[var(--text-primary)]">إضافة إلى الشاشة الرئيسية</strong>.
             </p>
             <p>
               ٢. افتح التطبيق من أيقونته على الشاشة الرئيسية ثم اضغط{' '}
