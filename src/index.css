@@ -209,15 +209,15 @@ html { font-family: Tajawal, system-ui, sans-serif; }
 }
 .salati-brand strong { font-size: 1.9rem; }
 .salati-hero h1 { line-height: 1.5; }
-.salati-view-stack { display: grid; gap: .75rem; }
+.salati-view-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
 .salati-panel, .salati-setting-group { border: 1px solid var(--border-subtle); border-radius: 1.15rem; background: var(--bg-card); }
-.salati-panel { padding: .88rem; }
+.salati-panel { min-width: 0; padding: .88rem; }
 .salati-panel h2 { font-size: 1.04rem; font-weight: 850; }
 .salati-panel-title { display: flex; align-items: center; gap: .62rem; margin-bottom: .6rem; }
 .salati-panel-title > svg { color: var(--salati-accent); flex-shrink: 0; }
 .salati-panel-title p, .salati-small, .salati-schedule-day header p { color: var(--text-secondary); font-size: .78rem; }
 .salati-inline-controls { display: flex; gap: .35rem; align-items: center; }
-.salati-inline-controls select { flex: 1; min-width: 0; padding: .35rem; }
+.salati-inline-controls select { flex: 1; width: 0; min-width: 0; padding: .35rem; }
 .salati-inline-controls select, .salati-outline-btn { min-height: 2.75rem; border: 1px solid var(--border-subtle); border-radius: .76rem; background: var(--bg-input); font-size: .82rem; font-weight: 700; }
 .salati-outline-btn { display: inline-flex; gap: .25rem; align-items: center; justify-content: center; padding-inline: .55rem; color: var(--salati-accent); }
 .salati-calendar-controls .salati-outline-btn { min-width: 2.75rem; }
