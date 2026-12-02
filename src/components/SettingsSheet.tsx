@@ -98,8 +98,10 @@ export function SettingsSheet({
           />
         </label>
 
+        {notifPerm === 'denied' && <p className="salati-small">غيّر إذن صلاتي من إعدادات إشعارات الهاتف أو المتصفح، ثم افتح التطبيق من جديد.</p>}
+        {notifPerm === 'unsupported' && <p className="salati-small">إشعارات الهاتف غير متاحة هنا. يمكنك استخدام التنبيه داخل صلاتي أثناء فتحه.</p>}
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {notifPerm !== 'granted' && notifPerm !== 'unsupported' && (
+          {notifPerm === 'default' && (
             <button
               type="button"
               onClick={() => void onRequestNotifications()}
@@ -157,7 +159,7 @@ export function SettingsSheet({
                 استمرار التذكير حتى بعد انتهاء وقت الصلاة
               </span>
               <span className="text-[11px] text-[var(--text-secondary)]">
-                هيفضل يفكرك كل {settings.reminderIntervalMinutes} د لحد ما تضغط «صليت ✓»
+                يتكرر أثناء فتح التطبيق إلى أن تسجّل الصلاة
               </span>
             </div>
             <input
@@ -172,7 +174,7 @@ export function SettingsSheet({
             <div>
               <span className="block font-extrabold">إظهار صلوات أمس غير المسجّلة</span>
               <span className="text-[11px] text-[var(--text-secondary)]">
-                تظهر في قائمة اليوم لتعليمها قضاء أو تخطيها
+                تظهر في قائمة اليوم لتسجيلها أو تخطّيها
               </span>
             </div>
             <input
@@ -184,7 +186,7 @@ export function SettingsSheet({
           </label>
 
           <label className="flex items-center justify-between gap-3 rounded-xl bg-[var(--bg-input)] p-3 text-xs">
-            <span className="font-extrabold">اهتزاز الموبايل مع التذكير</span>
+            <span className="font-extrabold">اهتزاز الهاتف مع التذكير</span>
             <input
               type="checkbox"
               checked={settings.vibrationEnabled}
