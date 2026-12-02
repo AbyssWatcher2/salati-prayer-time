@@ -24,6 +24,7 @@ export interface PrayerScheduleItem {
 }
 
 export interface DailySchedule {
+  dayStartTime: number;
   dateKey: string;
   date: Date;
   sunrise: number;

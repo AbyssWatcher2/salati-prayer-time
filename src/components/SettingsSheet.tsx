@@ -83,7 +83,7 @@ export function SettingsSheet({
               تفعيل التذكير التلقائي بالصلاة (اختياري)
             </span>
             <span id="automatic-reminders-description" className="text-[11px] text-[var(--text-secondary)]">
-              تقدر توقف التذكير عن كل الصلوات في أي وقت
+              التذكير يعمل أثناء فتح صلاتي فقط. لا تُرسل تنبيهات عند إغلاقه.
             </span>
           </span>
           <input
@@ -382,9 +382,7 @@ export function SettingsSheet({
               <strong className="text-[var(--text-primary)]">⋮ ← إضافة إلى الشاشة الرئيسية</strong>.
             </p>
             <p>
-              ٢. فعل الإشعارات، وفي إعدادات البطارية اجعل التطبيق أو{' '}
-              <strong className="text-[var(--text-primary)]">Chrome</strong>{' '}
-              <strong className="text-[var(--text-primary)]">بلا قيود</strong> لضمان استمرار التذكير في الخلفية.
+              ٢. افتح صلاتي من أيقونته. تعمل التذكيرات أثناء فتح التطبيق فقط.
             </p>
           </div>
 
@@ -398,14 +396,14 @@ export function SettingsSheet({
             <p>
               ٢. افتح التطبيق من أيقونته على الشاشة الرئيسية ثم اضغط{' '}
               <strong className="text-[var(--text-primary)]">«تفعيل إشعارات الهاتف»</strong>{' '}
-              (تعمل إشعارات الويب على iOS 16.4 فأحدث بعد التثبيت).
+              إذا ظهر الخيار. التذكير لا يعمل والتطبيق مغلق.
             </p>
           </div>
 
           <p className="flex items-start gap-1.5 pt-0.5 text-[11px] text-amber-400/90">
             <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <span>
-              إشعارات الهاتف تتطلب فتح التطبيق عبر رابط <strong>HTTPS</strong>.
+              إشعارات الهاتف، إذا كانت مدعومة، تتطلب رابط <strong>HTTPS</strong>.
             </span>
           </p>
         </div>

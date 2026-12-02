@@ -292,7 +292,7 @@ export function countPrayedInDay(dayLog: DayLog | undefined): number {
 
 function shiftDateKey(dateKey: string, deltaDays: number): string {
   const [y, m, d] = dateKey.split('-').map(Number);
-  const date = new Date(y, m - 1, d + deltaDays);
+  const date = new Date(Date.UTC(y, m - 1, d + deltaDays, 12));
   return getDateKey(date);
 }
 

@@ -89,7 +89,10 @@ export function EgyptScheduleTable({
           <div>
             <h2 className="text-base font-black">جدول مواعيد الصلاة في مصر</h2>
             <p className="text-[11px] text-[var(--text-secondary)]">
-              حسب توقيت الهيئة المصرية العامة للمساحة • {locationLabel}
+              مواقيت محسوبة بالطريقة المصرية • توقيت القاهرة • {locationLabel}
+              <a className="mt-1 block underline" href="https://www.esa.gov.eg/praytimes.aspx" target="_blank" rel="noopener noreferrer">
+                مراجعة جدول الهيئة المصرية العامة للمساحة
+              </a>
             </p>
           </div>
           <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">

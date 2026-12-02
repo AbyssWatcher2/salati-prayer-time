@@ -1,4 +1,4 @@
-const CACHE_NAME = 'salati-egypt-v3';
+const CACHE_NAME = 'salati-egypt-v4';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -55,7 +55,7 @@ self.addEventListener('activate', (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))),
+        Promise.all(keys.filter((k) => k.startsWith('salati-egypt-') && k !== CACHE_NAME).map((k) => caches.delete(k))),
       )
       .then(() => self.clients.claim()),
   );

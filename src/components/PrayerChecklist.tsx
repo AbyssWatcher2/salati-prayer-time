@@ -38,11 +38,13 @@ export function PrayerChecklist({
   onMarkYesterdayPrayer,
   onDismissYesterdayPrayer,
 }: PrayerChecklistProps) {
+  const unlogged = schedule.prayers.filter((prayer) => now >= prayer.endTime && !dayLog[prayer.id].prayed).length;
+
   return (
     <section className="space-y-3">
       <div className="space-y-1 px-1">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-base font-black">قائمة صلوات اليوم (Checklist)</h2>
+          <h2 className="text-base font-black">صلوات اليوم</h2>
           <button
             type="button"
             aria-label="التذكير"
@@ -59,11 +61,16 @@ export function PrayerChecklist({
             ) : (
               <BellOff className="h-4 w-4" aria-hidden="true" />
             )}
-            {settings.remindersEnabled ? 'التذكير: شغال' : 'التذكير: متوقف'}
+            {settings.remindersEnabled ? 'التذكير: مفعّل' : 'التذكير: متوقف'}
           </button>
         </div>
         <p className="text-xs text-[var(--text-secondary)]">
-          اضغط «صليت» لتسجيل الصلاة، أو × لإيقاف تذكيرها.
+          التذكيرات تعمل أثناء فتح التطبيق فقط.
+          {unlogged > 0 && (
+            <span className="mt-1 block font-semibold text-amber-400">
+              صلوات انتهى وقتها ولم تُسجّل: {unlogged}
+            </span>
+          )}
         </p>
       </div>
 
@@ -129,7 +136,7 @@ export function PrayerChecklist({
 
                       {isOverdue && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 px-2 py-0.5 text-[11px] font-bold text-amber-400">
-                          {nextReminderAt === null ? 'فات وقتها' : 'فات وقتها — مستمر التذكير'}
+                          فات وقتها
                         </span>
                       )}
 
@@ -181,6 +188,7 @@ export function PrayerChecklist({
                       type="button"
                       onClick={() => onTogglePrayer(prayer.id)}
                       aria-pressed={isPrayed}
+                      aria-label={isPrayed ? `إلغاء تسجيل ${prayer.arabicName}` : `صليت ${prayer.arabicName}`}
                       className={`flex min-h-[54px] min-w-[96px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-3 py-2 text-xs font-black transition active:scale-95 ${
                         isPrayed
                           ? 'border border-emerald-500/40 bg-emerald-500/20 text-emerald-300'
@@ -197,7 +205,7 @@ export function PrayerChecklist({
                       ) : (
                         <>
                           <span className="h-5 w-5 rounded-full border-2 border-current opacity-80" />
-                          <span>علم صليت</span>
+                          <span>صليت ✓</span>
                         </>
                       )}
                     </button>
@@ -229,7 +237,7 @@ export function PrayerChecklist({
                 <div className="flex items-center justify-between rounded-xl border border-dashed border-[var(--border-subtle)] px-3.5 py-2 text-xs text-[var(--text-secondary)]">
                   <div className="flex items-center gap-2">
                     <Sun className="h-4 w-4 text-amber-400" />
-                    <span className="font-semibold">الشُّرُوق (نهاية وقت الْفَجْر)</span>
+                    <span className="font-semibold">الشُّرُوق · مرجع لنهاية وقت الفجر</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="tabular-nums font-bold text-[var(--text-primary)]">

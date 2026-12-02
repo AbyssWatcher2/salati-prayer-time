@@ -18,16 +18,49 @@ export const PRAYER_NAMES_AR: Record<PrayerId, string> = {
   isha: 'الْعِشَاء',
 };
 
+export const EGYPT_TIME_ZONE = 'Africa/Cairo';
+
+const egyptDateFormatter = new Intl.DateTimeFormat('en-CA', {
+  timeZone: EGYPT_TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit',
+});
+const egyptClockFormatter = new Intl.DateTimeFormat('en-GB', {
+  timeZone: EGYPT_TIME_ZONE, hour: '2-digit', minute: '2-digit', second: '2-digit',
+  hourCycle: 'h23',
+});
+
 export function getDateKey(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+  const parts = egyptDateFormatter.formatToParts(date);
+  const part = (type: string) => parts.find((p) => p.type === type)!.value;
+  return `${part('year')}-${part('month')}-${part('day')}`;
+}
+
+/** A UTC noon anchor always represents the same calendar day in Egypt. */
+export function shiftEgyptDate(date: Date, days: number): Date {
+  const anchor = new Date(`${getDateKey(date)}T12:00:00Z`);
+  anchor.setUTCDate(anchor.getUTCDate() + days);
+  return anchor;
 }
 
 export function getPreviousDateKey(date: Date): string {
-  const prev = new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1);
-  return getDateKey(prev);
+  return getDateKey(shiftEgyptDate(date, -1));
+}
+
+// adhan reads the date's local calendar fields, not the input instant.
+function adhanCivilDate(anchor: Date): Date {
+  return new Date(anchor.getUTCFullYear(), anchor.getUTCMonth(), anchor.getUTCDate(), 12);
+}
+
+function egyptDayStart(date: Date): number {
+  const key = getDateKey(date);
+  const utc = Date.parse(`${key}T00:00:00Z`);
+  let before = utc - 8 * 3_600_000;
+  let after = utc + 3_600_000;
+  while (after - before > 1) {
+    const mid = Math.floor((before + after) / 2);
+    if (getDateKey(new Date(mid)) < key) before = mid;
+    else after = mid;
+  }
+  return after;
 }
 
 export function resolveCoordinates(settings: Pick<ReminderSettings, 'governorateId' | 'customLocation'>): {
@@ -61,14 +94,14 @@ export function calculateDailySchedule(
   date: Date,
   settings: Pick<ReminderSettings, 'governorateId' | 'customLocation' | 'asrMadhab' | 'offsets'>,
 ): DailySchedule {
-  const dayDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  const nextDate = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
+  const dayDate = shiftEgyptDate(date, 0);
+  const nextDate = shiftEgyptDate(date, 1);
   const loc = resolveCoordinates(settings);
   const coords = new Coordinates(loc.latitude, loc.longitude);
   const params = buildAdhanParams(settings);
 
-  const todayTimes = new PrayerTimes(coords, dayDate, params);
-  const tomorrowTimes = new PrayerTimes(coords, nextDate, params);
+  const todayTimes = new PrayerTimes(coords, adhanCivilDate(dayDate), params);
+  const tomorrowTimes = new PrayerTimes(coords, adhanCivilDate(nextDate), params);
 
   const fajr = todayTimes.fajr.getTime();
   const sunrise = todayTimes.sunrise.getTime();
@@ -87,6 +120,7 @@ export function calculateDailySchedule(
   ];
 
   return {
+    dayStartTime: egyptDayStart(dayDate),
     dateKey: getDateKey(dayDate),
     date: dayDate,
     sunrise,
@@ -102,7 +136,7 @@ export function calculateMultiDaySchedule(
 ): DailySchedule[] {
   const list: DailySchedule[] = [];
   for (let i = 0; i < daysCount; i += 1) {
-    const d = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
+    const d = shiftEgyptDate(startDate, i);
     list.push(calculateDailySchedule(d, settings));
   }
   return list;
@@ -114,14 +148,7 @@ export function getNextPrayerInfo(schedule: DailySchedule, now: number): NextPra
     if (now < p.startTime) {
       const prevStart =
         i === 0
-          ? new Date(
-              schedule.date.getFullYear(),
-              schedule.date.getMonth(),
-              schedule.date.getDate(),
-              0,
-              0,
-              0,
-            ).getTime()
+          ? schedule.dayStartTime
           : schedule.prayers[i - 1].startTime;
       const totalSpan = Math.max(1, p.startTime - prevStart);
       const elapsed = Math.max(0, now - prevStart);
@@ -153,9 +180,8 @@ export function getNextPrayerInfo(schedule: DailySchedule, now: number): NextPra
 }
 
 export function formatTimeAr(timestamp: number): string {
-  const d = new Date(timestamp);
-  const hours24 = d.getHours();
-  const minutes = String(d.getMinutes()).padStart(2, '0');
+  const [hours, minutes] = egyptClockFormatter.format(timestamp).split(':');
+  const hours24 = Number(hours);
   const period = hours24 >= 12 ? 'م' : 'ص';
   const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12;
   return `${String(hours12).padStart(2, '0')}:${minutes} ${period}`;
@@ -165,11 +191,9 @@ export function formatClockWithSecondsAr(timestamp: number): {
   time: string;
   period: string;
 } {
-  const d = new Date(timestamp);
-  const hours24 = d.getHours();
-  const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12;
-  const minutes = String(d.getMinutes()).padStart(2, '0');
-  const seconds = String(d.getSeconds()).padStart(2, '0');
+  const [hours, minutes, seconds] = egyptClockFormatter.format(timestamp).split(':');
+  const hours24 = Number(hours);
+  const hours12 = hours24 % 12 || 12;
   const period = hours24 >= 12 ? 'مساء' : 'صباحا';
   return {
     time: `${String(hours12).padStart(2, '0')}:${minutes}:${seconds}`,
@@ -212,19 +236,21 @@ export function formatDurationArabic(ms: number): string {
 export function formatGregorianDateAr(date: Date): string {
   try {
     return new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
+      timeZone: EGYPT_TIME_ZONE,
       weekday: 'long',
       day: 'numeric',
       month: 'long',
       year: 'numeric',
     }).format(date);
   } catch {
-    return date.toLocaleDateString('ar-EG');
+    return date.toLocaleDateString('ar-EG', { timeZone: EGYPT_TIME_ZONE });
   }
 }
 
 export function formatShortDateAr(date: Date): string {
   try {
     return new Intl.DateTimeFormat('ar-EG-u-nu-latn', {
+      timeZone: EGYPT_TIME_ZONE,
       weekday: 'short',
       day: 'numeric',
       month: 'short',
@@ -237,6 +263,7 @@ export function formatShortDateAr(date: Date): string {
 export function formatHijriDateAr(date: Date): string {
   try {
     return new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura-nu-latn', {
+      timeZone: EGYPT_TIME_ZONE,
       day: 'numeric',
       month: 'long',
       year: 'numeric',
@@ -244,6 +271,7 @@ export function formatHijriDateAr(date: Date): string {
   } catch {
     try {
       return new Intl.DateTimeFormat('ar-EG-u-ca-islamic-nu-latn', {
+        timeZone: EGYPT_TIME_ZONE,
         day: 'numeric',
         month: 'long',
         year: 'numeric',

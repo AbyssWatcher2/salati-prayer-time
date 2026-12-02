@@ -1,5 +1,5 @@
 import { Check, Flame, Trophy } from 'lucide-react';
-import { formatShortDateAr, getDateKey, PRAYER_NAMES_AR, PRAYER_ORDER } from '../lib/prayerTimes';
+import { formatShortDateAr, getDateKey, PRAYER_NAMES_AR, PRAYER_ORDER, shiftEgyptDate } from '../lib/prayerTimes';
 import { countPrayedInDay } from '../lib/reminderEngine';
 import type { LogsByDate } from '../types/prayer';
 
@@ -11,8 +11,7 @@ interface WeekHistoryProps {
 
 export function WeekHistory({ now, logsByDate, streak }: WeekHistoryProps) {
   const days = Array.from({ length: 7 }, (_, idx) => {
-    const base = new Date(now);
-    const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() - idx);
+    const d = shiftEgyptDate(new Date(now), -idx);
     const key = getDateKey(d);
     const log = logsByDate[key];
     return {

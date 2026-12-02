@@ -80,7 +80,7 @@ export function ActiveReminderBanner({
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-sm sm:text-base font-black">
-              {hasOverdue ? 'صلوات في انتظارك — قوم صلي دلوقتي' : 'حان وقت الصلاة'}
+              {hasOverdue ? 'صلوات لم تُسجّل بعد' : 'حان وقت الصلاة'}
             </h2>
             <span className="shrink-0 whitespace-nowrap rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-bold">
               كل {intervalMinutes} د

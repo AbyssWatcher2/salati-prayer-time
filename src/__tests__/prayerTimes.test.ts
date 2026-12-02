@@ -6,12 +6,14 @@ import {
   formatCountdownHMS,
   formatTimeAr,
   getNextPrayerInfo,
+  getDateKey,
+  getPreviousDateKey,
 } from '../lib/prayerTimes';
 import { DEFAULT_SETTINGS } from '../lib/storage';
 
 describe('Egypt prayer times calculation', () => {
   it('calculates strictly ordered prayer times for Cairo using Egyptian Survey Authority', () => {
-    const date = new Date(2026, 10, 27, 12, 0, 0); // Nov 27, 2026
+    const date = new Date('2026-11-27T12:00:00Z'); // Nov 27, 2026
     const schedule = calculateDailySchedule(date, DEFAULT_SETTINGS);
 
     expect(schedule.prayers).toHaveLength(5);
@@ -38,7 +40,7 @@ describe('Egypt prayer times calculation', () => {
   });
 
   it('applies per-prayer minute offsets accurately', () => {
-    const date = new Date(2026, 10, 27);
+    const date = new Date('2026-11-27T12:00:00Z');
     const base = calculateDailySchedule(date, DEFAULT_SETTINGS);
     const shifted = calculateDailySchedule(date, {
       ...DEFAULT_SETTINGS,
@@ -50,7 +52,7 @@ describe('Egypt prayer times calculation', () => {
   });
 
   it('generates multi-day Egypt schedule tables and computes next prayer across midnight', () => {
-    const date = new Date(2026, 10, 27);
+    const date = new Date('2026-11-27T12:00:00Z');
     const days = calculateMultiDaySchedule(date, 7, DEFAULT_SETTINGS);
     expect(days).toHaveLength(7);
 
@@ -73,4 +75,22 @@ describe('Egypt prayer times calculation', () => {
     expect(nextTomorrow.startTime).toBe(today.nextDayFajr);
     expect(formatTimeAr(isha.startTime)).toMatch(/م$/);
   });
+  it('rolls over at Cairo midnight, including when the device is configured abroad', () => {
+    expect(getDateKey(new Date('2026-12-01T21:59:59Z'))).toBe('2026-12-01');
+    const midnight = new Date('2026-12-01T22:00:00Z');
+    expect(getDateKey(midnight)).toBe('2026-12-02');
+    expect(getPreviousDateKey(midnight)).toBe('2026-12-01');
+    expect(formatTimeAr(midnight.getTime())).toBe('12:00 ص');
+    const schedule = calculateDailySchedule(midnight, DEFAULT_SETTINGS);
+    expect(schedule.dayStartTime).toBe(midnight.getTime());
+    expect(getNextPrayerInfo(schedule, midnight.getTime()).progressPercent).toBe(0);
+    expect(calculateMultiDaySchedule(midnight, 2, DEFAULT_SETTINGS).map(s => s.dateKey))
+      .toEqual(['2026-12-02', '2026-12-03']);
+  });
+
+  it('uses the summer offset in Cairo', () => {
+    expect(formatTimeAr(Date.parse('2026-07-01T19:00:00Z'))).toBe('10:00 م');
+    expect(getDateKey(new Date('2026-06-30T21:00:00Z'))).toBe('2026-07-01');
+  });
+
 });

@@ -8,6 +8,7 @@ import {
   getPreviousDateKey,
   PRAYER_ORDER,
   resolveCoordinates,
+  shiftEgyptDate,
 } from '../lib/prayerTimes';
 import {
   calculateStreak,
@@ -86,8 +87,7 @@ export function usePrayerReminderApp() {
   );
 
   const yesterdaySchedule: DailySchedule = useMemo(() => {
-    const d = new Date(now);
-    const prev = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
+    const prev = shiftEgyptDate(new Date(now), -1);
     return calculateDailySchedule(prev, settings);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [yesterdayKey, settings]);
@@ -167,7 +167,7 @@ export function usePrayerReminderApp() {
   const applyPendingAction = useCallback((action: PendingSwAction) => {
     const targetDateKey = action.dateKey || getDateKey(new Date());
     const targetSchedule = calculateDailySchedule(
-      new Date(`${targetDateKey}T12:00:00`),
+      new Date(`${targetDateKey}T12:00:00Z`),
       settingsRef.current,
     );
 
@@ -237,6 +237,7 @@ export function usePrayerReminderApp() {
 
   // Core reminder check function triggered by worker tick & visibility
   const runReminderCheck = useCallback((tickNow: number) => {
+    if (document.visibilityState !== 'visible') return;
     const currentSettings = settingsRef.current;
     const currentLogs = logsRef.current;
     const currentDateKey = getDateKey(new Date(tickNow));
@@ -272,7 +273,7 @@ export function usePrayerReminderApp() {
       })
       .join(' • ');
 
-    const body = `${details} — اضغط «صليت ✓» لإيقاف التذكير كل ${currentSettings.reminderIntervalMinutes} د.`;
+    const body = `${details} — اضغط «صليت ✓» لإيقاف التذكير الذي يتكرر كل ${currentSettings.reminderIntervalMinutes} د أثناء فتح التطبيق.`;
 
     // Record firing first so concurrent ticks cannot double-fire
     setLogsByDate((prev) => {
@@ -307,7 +308,7 @@ export function usePrayerReminderApp() {
     }
   }, []);
 
-  // 1-second UI clock for live clock & countdowns
+  // 1-second UI clock for the countdowns
   useEffect(() => {
     const id = window.setInterval(() => {
       setNow(Date.now());
@@ -315,9 +316,10 @@ export function usePrayerReminderApp() {
     return () => window.clearInterval(id);
   }, []);
 
-  // Dedicated Web Worker for reliable background-resistant reminder ticks
+  // Local reminder ticks only while the app is visible.
   useEffect(() => {
     let worker: Worker | null = null;
+    let fallbackId: number | undefined;
     if (typeof Worker !== 'undefined') {
       worker = new Worker('./timer-worker.js');
       worker.onmessage = (event) => {
@@ -329,12 +331,11 @@ export function usePrayerReminderApp() {
       };
       worker.postMessage({ type: 'START', intervalMs: 10000 });
     } else {
-      const fallbackId = window.setInterval(() => {
+      fallbackId = window.setInterval(() => {
         const t = Date.now();
         setNow(t);
         runReminderCheck(t);
       }, 10000);
-      return () => window.clearInterval(fallbackId);
     }
 
     const onVisibility = () => {
@@ -345,9 +346,11 @@ export function usePrayerReminderApp() {
       }
     };
     document.addEventListener('visibilitychange', onVisibility);
+    if (!worker) onVisibility();
 
     return () => {
       document.removeEventListener('visibilitychange', onVisibility);
+      if (fallbackId !== undefined) window.clearInterval(fallbackId);
       if (worker) {
         worker.postMessage({ type: 'STOP' });
         worker.terminate();

@@ -21,14 +21,13 @@ export function App() {
           locationLabel={app.locationLabel}
           nextPrayer={app.nextPrayer}
           prayedCountToday={app.prayedCountToday}
-          streak={app.streak}
           onOpenSchedule={() => setActiveTab('schedule')}
         />
 
         {app.settings.remindersEnabled && app.notifPerm === 'default' && activeTab === 'today' && (
           <div className="surface-elevated flex items-center justify-between gap-3 rounded-2xl border border-emerald-500/35 px-3.5 py-2.5 text-xs">
             <span className="font-semibold text-[var(--text-primary)]">
-              فعل إشعارات الهاتف عشان التذكير يوصلك كل ربع ساعة.
+              فعّل الإشعارات لتظهر التذكيرات أثناء فتح صلاتي.
             </span>
             <button
               type="button"
@@ -42,19 +41,6 @@ export function App() {
 
         {activeTab === 'today' && (
           <>
-            <ActiveReminderBanner
-              now={app.now}
-              pendingPrayers={app.evaluation.pendingPrayers}
-              activeAlert={app.activeAlert}
-              intervalMinutes={app.settings.reminderIntervalMinutes}
-              onMarkAllPrayed={(ids) => app.markPrayersDone(ids)}
-              onMarkSinglePrayed={(id) => app.togglePrayer(id)}
-              onMuteSinglePrayer={(id) => app.toggleMutePrayer(id)}
-              onMuteAllPending={(ids) => app.mutePrayers(ids)}
-              onSnooze={(ids) => app.snoozePendingPrayers(ids)}
-              onDismissTest={app.dismissAlertPopup}
-            />
-
             <PrayerChecklist
               now={app.now}
               schedule={app.schedule}
@@ -66,6 +52,19 @@ export function App() {
               onToggleAllReminders={(enabled) => app.updateSettings({ remindersEnabled: enabled })}
               onMarkYesterdayPrayer={(id) => app.markPrayersDone([id], app.yesterdayKey)}
               onDismissYesterdayPrayer={app.dismissYesterdayPrayer}
+            />
+
+            <ActiveReminderBanner
+              now={app.now}
+              pendingPrayers={app.evaluation.pendingPrayers}
+              activeAlert={app.activeAlert}
+              intervalMinutes={app.settings.reminderIntervalMinutes}
+              onMarkAllPrayed={(ids) => app.markPrayersDone(ids)}
+              onMarkSinglePrayed={(id) => app.togglePrayer(id)}
+              onMuteSinglePrayer={(id) => app.toggleMutePrayer(id)}
+              onMuteAllPending={(ids) => app.mutePrayers(ids)}
+              onSnooze={(ids) => app.snoozePendingPrayers(ids)}
+              onDismissTest={app.dismissAlertPopup}
             />
           </>
         )}
