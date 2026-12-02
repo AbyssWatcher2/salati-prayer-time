@@ -39,3 +39,9 @@ npm run dev      # Start local server (http://localhost:5173)
 npm test         # Run unit tests (Vitest)
 npm run build    # Production build to dist/
 ```
+
+### الخطوط والخصوصية
+
+يستضيف صلاتي خطَّي Tajawal وNoto Naskh Arabic مع ملفات التطبيق؛ لا يتصل بخدمة خطوط خارجية ويتيح استخدامهما دون اتصال بعد التحميل. راجع [تراخيص الخطوط](public/font-licenses.txt).
+
+زر اختبار التذكير يبيّن إن كان المتصفح قد قبل إشعار الهاتف. لا تُرسل إشعارات دفع عند قفل الهاتف أو إغلاق التطبيق؛ تبقى الإعدادات وسجلات الصلاة محلية.

@@ -11,7 +11,7 @@ interface BottomNavProps {
 export function BottomNav({ activeTab, pendingCount, onSelectTab }: BottomNavProps) {
   const items: Array<{ id: AppTab; label: string; icon: typeof CheckSquare; badge?: number }> = [
     { id: 'today', label: 'اليوم', icon: CheckSquare, badge: pendingCount > 0 ? pendingCount : undefined },
-    { id: 'schedule', label: 'جدول مصر', icon: CalendarDays },
+    { id: 'schedule', label: 'المواقيت', icon: CalendarDays },
     { id: 'history', label: 'السجل', icon: History },
     { id: 'settings', label: 'الإعدادات', icon: Settings },
   ];
@@ -19,13 +19,13 @@ export function BottomNav({ activeTab, pendingCount, onSelectTab }: BottomNavPro
   return (
     <nav
       aria-label="التنقل الرئيسي"
-      className="fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--border-subtle)] backdrop-blur-xl"
+      className="salati-nav fixed bottom-0 left-0 right-0 z-40 backdrop-blur-xl"
       style={{
         backgroundColor: 'var(--nav-bg)',
         paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))',
       }}
     >
-      <div className="mx-auto grid max-w-lg grid-cols-4 px-2 pt-1.5">
+      <div className="salati-nav-inner">
         {items.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
@@ -34,9 +34,8 @@ export function BottomNav({ activeTab, pendingCount, onSelectTab }: BottomNavPro
               key={item.id}
               type="button"
               onClick={() => onSelectTab(item.id)}
-              className={`relative flex flex-col items-center justify-center gap-0.5 rounded-2xl py-1.5 text-[11px] font-bold transition ${
-                isActive ? 'text-emerald-400' : 'text-[var(--text-secondary)]'
-              }`}
+              aria-current={isActive ? 'page' : undefined}
+              className="salati-nav-item"
             >
               <div className="relative">
                 <Icon className="h-5 w-5" />

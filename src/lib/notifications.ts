@@ -32,6 +32,7 @@ export interface PrayerNotificationPayload {
   dateKey: string;
   prayerIds: PrayerId[];
   overdue: boolean;
+  isTest?: boolean;
 }
 
 export async function sendPrayerNotification(payload: PrayerNotificationPayload): Promise<boolean> {
@@ -52,7 +53,7 @@ export async function sendPrayerNotification(payload: PrayerNotificationPayload)
     badge: './icons/icon-192.png',
     dir: 'rtl',
     lang: 'ar',
-    tag: 'salati-prayer-reminder',
+    tag: payload.isTest ? 'salati-notification-test' : 'salati-prayer-reminder',
     renotify: true,
     requireInteraction: true,
     vibrate: payload.overdue ? [280, 120, 280, 120, 400] : [220, 120, 220],
@@ -60,7 +61,7 @@ export async function sendPrayerNotification(payload: PrayerNotificationPayload)
       dateKey: payload.dateKey,
       prayerIds: payload.prayerIds,
     },
-    actions: [
+    actions: payload.isTest ? [] : [
       { action: 'mark-prayed', title: '✓ صليت' },
       { action: 'snooze-15', title: 'بعد ربع ساعة' },
     ],
@@ -68,7 +69,11 @@ export async function sendPrayerNotification(payload: PrayerNotificationPayload)
 
   if ('serviceWorker' in navigator) {
     try {
-      const registration = await navigator.serviceWorker.ready;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const registration = await Promise.race([
+        navigator.serviceWorker.ready,
+        new Promise<null>((resolve) => { timer = setTimeout(() => resolve(null), 2000); }),
+      ]).finally(() => clearTimeout(timer));
       if (registration && typeof registration.showNotification === 'function') {
         await registration.showNotification(payload.title, options);
         return true;
@@ -84,7 +89,7 @@ export async function sendPrayerNotification(payload: PrayerNotificationPayload)
       icon: './icons/icon-192.png',
       dir: 'rtl',
       lang: 'ar',
-      tag: 'salati-prayer-reminder',
+      tag: payload.isTest ? 'salati-notification-test' : 'salati-prayer-reminder',
     });
     return true;
   } catch {

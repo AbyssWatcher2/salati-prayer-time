@@ -16,7 +16,7 @@ export const DEFAULT_SETTINGS: ReminderSettings = {
   vibrationEnabled: true,
   notificationsEnabled: true,
   asrMadhab: 'shafi',
-  theme: 'dark',
+  theme: 'light',
   offsets: {
     fajr: 0,
     dhuhr: 0,

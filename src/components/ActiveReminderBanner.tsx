@@ -151,7 +151,7 @@ export function ActiveReminderBanner({
           className="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-2xl bg-emerald-500 px-2.5 py-2.5 text-xs sm:text-sm font-black text-slate-950 shadow transition active:scale-[0.98]"
         >
           <CheckCircle2 className="h-4 w-4 shrink-0" />
-          {pendingPrayers.length > 1 ? 'الْحَمْدُ لِلَّهِ، صليتهم كلهم ✓' : 'الْحَمْدُ لِلَّهِ، صليت ✓'}
+          {pendingPrayers.length > 1 ? 'الْحَمْدُ لِلَّهِ، صليتها جميعًا ✓' : 'الْحَمْدُ لِلَّهِ، صليت ✓'}
         </button>
 
         <button
